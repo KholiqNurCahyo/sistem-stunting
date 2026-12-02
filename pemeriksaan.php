@@ -166,7 +166,7 @@ include __DIR__ . "/includes/sidebar.php";
                         <td>
                             <span class="badge <?= $b_tbu ?>"><?= htmlspecialchars($row['status_tbu']) ?></span>
                             <?php if ($row['zscore_tbu'] !== null): ?>
-                                <small style="display:block; font-size:10px; color:var(--muted); margin-top:2px;">Z: <?= $row['zscore_tbu'] ?> SD</small>
+                                <small style="display:block; font-size:10px; color:var(--muted); margin-top:2px;" title="Skor Z: 0 = rata-rata sehat, aman jika di atas -2.0">Skor Z: <?= $row['zscore_tbu'] ?></small>
                             <?php endif; ?>
                         </td>
                         <td>

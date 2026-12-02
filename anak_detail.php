@@ -114,11 +114,33 @@ include __DIR__ . "/includes/sidebar.php";
 
     <!-- Panel Status Gizi Terkini -->
     <?php if ($terakhir): 
+        $info_tbu = format_penjelasan_tbu(
+            (float)$terakhir['zscore_tbu'],
+            (float)$terakhir['tinggi_cm'],
+            (int)$terakhir['umur_bulan'],
+            $anak['jenis_kelamin'],
+            $terakhir['jenis_pengukuran'] ?? 'TB'
+        );
+        $info_bbu = format_penjelasan_bbu(
+            (float)$terakhir['zscore_bbu'],
+            (float)$terakhir['berat_kg'],
+            (int)$terakhir['umur_bulan'],
+            $anak['jenis_kelamin']
+        );
+
         $badge_tbu = 'badge-secondary';
-        if ($terakhir['status_tbu'] === 'Sangat Pendek') $badge_tbu = 'badge-danger';
-        elseif ($terakhir['status_tbu'] === 'Pendek') $badge_tbu = 'badge-warning';
-        elseif ($terakhir['status_tbu'] === 'Normal') $badge_tbu = 'badge-success';
-        elseif ($terakhir['status_tbu'] === 'Tinggi') $badge_tbu = 'badge-info';
+        $callout_class = 'normal';
+        if ($terakhir['status_tbu'] === 'Sangat Pendek') {
+            $badge_tbu = 'badge-danger';
+            $callout_class = 'danger';
+        } elseif ($terakhir['status_tbu'] === 'Pendek') {
+            $badge_tbu = 'badge-warning';
+            $callout_class = 'warning';
+        } elseif ($terakhir['status_tbu'] === 'Normal') {
+            $badge_tbu = 'badge-success';
+        } elseif ($terakhir['status_tbu'] === 'Tinggi') {
+            $badge_tbu = 'badge-info';
+        }
 
         $badge_bbu = 'badge-secondary';
         if ($terakhir['status_bbu'] === 'Sangat Kurang') $badge_bbu = 'badge-danger';
@@ -136,56 +158,105 @@ include __DIR__ . "/includes/sidebar.php";
                 <span class="pill">TB: <?= $terakhir['tinggi_cm'] ?> cm · BB: <?= $terakhir['berat_kg'] ?> kg</span>
             </div>
 
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px;">
+            <div class="status-callout <?= $callout_class ?>" style="margin-top:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span aria-hidden="true"><?= ui_icon($callout_class === 'normal' ? 'check-circle' : 'alert-circle', '', 18) ?></span>
+                    <strong style="font-size:15px;"><?= htmlspecialchars($info_tbu['label_awam']) ?></strong>
+                </div>
+                <p style="margin:6px 0 0; font-size:12px; line-height:1.5;">
+                    <?= $terakhir['status_tbu'] === 'Sangat Pendek' ? 'Tinggi badan berada jauh di bawah standar usianya. Segera konsultasikan ke Puskesmas / Bidan untuk penanganan intensif.' : ($terakhir['status_tbu'] === 'Pendek' ? 'Tinggi badan masih di bawah batas normal. Perlu penambahan asupan protein hewani harian dan pemantauan tiap bulan.' : 'Tinggi badan anak sehat dan proporsional sesuai standar usianya.') ?>
+                </p>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:16px;">
                 <div class="zscore-meter-card">
-                    <small style="color:var(--muted); font-weight:700; text-transform:uppercase; font-size:10px;">Indikator Stunting (TB/U)</small>
-                    <div style="display:flex; align-items:baseline; justify-content:space-between; margin:8px 0;">
-                        <strong style="font-size:18px; color:var(--ink);"><?= htmlspecialchars($terakhir['status_tbu']) ?></strong>
-                        <span class="badge <?= $badge_tbu ?>">Z: <?= $terakhir['zscore_tbu'] ?> SD</span>
+                    <small style="color:var(--muted); font-weight:700; text-transform:uppercase; font-size:10px;">Tinggi Badan Menurut Usia (Cek Stunting)</small>
+                    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:8px 0;">
+                        <strong style="font-size:17px; color:var(--ink);"><?= htmlspecialchars($terakhir['status_tbu']) ?></strong>
+                        <span class="badge <?= $badge_tbu ?>"><?= htmlspecialchars($info_tbu['selisih_badge']) ?></span>
                     </div>
                     
-                    <div class="zscore-meter-bar">
-                        <div class="zscore-bar-severe" title="Sangat Pendek (Z < -3)"></div>
-                        <div class="zscore-bar-stunted" title="Pendek (-3 s/d -2)"></div>
-                        <div class="zscore-bar-normal" title="Normal (-2 s/d +3)"></div>
-                        <div class="zscore-bar-tall" title="Tinggi (> +3)"></div>
-                    </div>
-                    <div class="zscore-scale-legend">
-                        <span>-3 SD</span>
-                        <span>-2 SD</span>
-                        <span>Median</span>
-                        <span>+3 SD</span>
+                    <div class="zscore-meter-wrap">
+                        <div class="zscore-meter-pin" style="left: <?= $info_tbu['posisi_persen'] ?>%;">
+                            <span class="zscore-meter-pin-label"><?= number_format($terakhir['tinggi_cm'], 1) ?> cm</span>
+                            <span class="zscore-meter-pin-dot"></span>
+                        </div>
+                        <div class="zscore-meter-bar">
+                            <div class="zscore-bar-severe" title="Sangat Pendek (Skor Z < -3.0)"></div>
+                            <div class="zscore-bar-stunted" title="Pendek (Skor Z -3.0 s/d -2.0)"></div>
+                            <div class="zscore-bar-normal" title="Normal (Skor Z -2.0 s/d +3.0)"></div>
+                            <div class="zscore-bar-tall" title="Tinggi (Skor Z > +3.0)"></div>
+                        </div>
+                        <div class="zscore-scale-legend">
+                            <span>Sangat Pendek</span>
+                            <span>Pendek</span>
+                            <span>Normal</span>
+                            <span>Tinggi</span>
+                        </div>
                     </div>
 
-                    <p style="font-size:11px; margin:8px 0 0; color:var(--ink-secondary);">
-                        <?= $terakhir['status_tbu'] === 'Sangat Pendek' ? 'Indikasi stunting berat (severely stunted). Perlu intervensi intensif.' : ($terakhir['status_tbu'] === 'Pendek' ? 'Indikasi stunting (pendek). Perlu perbaikan asupan gizi protein.' : 'Tinggi badan normal dan proporsional sesuai usia balita.') ?>
-                    </p>
+                    <div class="metric-mini-grid">
+                        <div class="metric-mini-item">
+                            <small>Tinggi Anak</small>
+                            <strong><?= number_format($terakhir['tinggi_cm'], 1) ?> cm</strong>
+                        </div>
+                        <div class="metric-mini-item">
+                            <small>Normal Usia Ini</small>
+                            <strong><?= $info_tbu['rentang_normal'] ?></strong>
+                        </div>
+                        <div class="metric-mini-item">
+                            <small>Skor Z <span class="info-tip" title="0 = rata-rata sehat, aman jika di antara -2.0 s/d +3.0">?</span></small>
+                            <strong><?= $terakhir['zscore_tbu'] ?></strong>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="zscore-meter-card">
-                    <small style="color:var(--muted); font-weight:700; text-transform:uppercase; font-size:10px;">Indikator Berat Badan (BB/U)</small>
-                    <div style="display:flex; align-items:baseline; justify-content:space-between; margin:8px 0;">
-                        <strong style="font-size:18px; color:var(--ink);"><?= htmlspecialchars($terakhir['status_bbu']) ?></strong>
-                        <span class="badge <?= $badge_bbu ?>">Z: <?= $terakhir['zscore_bbu'] ?> SD</span>
+                    <small style="color:var(--muted); font-weight:700; text-transform:uppercase; font-size:10px;">Berat Badan Menurut Usia</small>
+                    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:8px 0;">
+                        <strong style="font-size:17px; color:var(--ink);"><?= htmlspecialchars($terakhir['status_bbu']) ?></strong>
+                        <span class="badge <?= $badge_bbu ?>"><?= htmlspecialchars($info_bbu['selisih_badge']) ?></span>
                     </div>
 
-                    <div class="zscore-meter-bar">
-                        <div style="width:20%; background:var(--danger);" title="Sangat Kurang"></div>
-                        <div style="width:20%; background:var(--warning);" title="Kurang"></div>
-                        <div style="width:45%; background:var(--success);" title="Normal"></div>
-                        <div style="width:15%; background:var(--warning);" title="Risiko Lebih"></div>
-                    </div>
-                    <div class="zscore-scale-legend">
-                        <span>-3 SD</span>
-                        <span>-2 SD</span>
-                        <span>Normal</span>
-                        <span>+1 SD</span>
+                    <div class="zscore-meter-wrap">
+                        <div class="zscore-meter-pin" style="left: <?= $info_bbu['posisi_persen'] ?>%;">
+                            <span class="zscore-meter-pin-label"><?= number_format($terakhir['berat_kg'], 2) ?> kg</span>
+                            <span class="zscore-meter-pin-dot"></span>
+                        </div>
+                        <div class="zscore-meter-bar">
+                            <div style="width:20%; background:var(--danger);" title="Sangat Kurang (Skor Z < -3.0)"></div>
+                            <div style="width:20%; background:var(--warning);" title="Kurang (Skor Z -3.0 s/d -2.0)"></div>
+                            <div style="width:45%; background:var(--success);" title="Normal (Skor Z -2.0 s/d +1.0)"></div>
+                            <div style="width:15%; background:var(--warning);" title="Risiko Lebih (Skor Z > +1.0)"></div>
+                        </div>
+                        <div class="zscore-scale-legend">
+                            <span>Sangat Kurang</span>
+                            <span>Kurang</span>
+                            <span>Normal</span>
+                            <span>Berlebih</span>
+                        </div>
                     </div>
 
-                    <p style="font-size:11px; margin:8px 0 0; color:var(--ink-secondary);">
-                        Evaluasi bobot tubuh balita terhadap grafik pertumbuhan baku.
-                    </p>
+                    <div class="metric-mini-grid">
+                        <div class="metric-mini-item">
+                            <small>Berat Anak</small>
+                            <strong><?= number_format($terakhir['berat_kg'], 2) ?> kg</strong>
+                        </div>
+                        <div class="metric-mini-item">
+                            <small>Normal Usia Ini</small>
+                            <strong><?= $info_bbu['rentang_normal'] ?></strong>
+                        </div>
+                        <div class="metric-mini-item">
+                            <small>Skor Z <span class="info-tip" title="0 = rata-rata sehat, ideal jika di antara -2.0 s/d +1.0">?</span></small>
+                            <strong><?= $terakhir['zscore_bbu'] ?></strong>
+                        </div>
+                    </div>
                 </div>
+            </div>
+
+            <div class="panel-footnote">
+                <span class="info-tip">?</span>
+                <span><strong>Skor Z:</strong> angka 0 = rata-rata anak sehat; aman jika &ge; -2.0.</span>
             </div>
 
             <?php if (!empty($terakhir['catatan'])): ?>
@@ -233,10 +304,10 @@ include __DIR__ . "/includes/sidebar.php";
                     <th>Berat</th>
                     <th>Tinggi</th>
                     <th>Cara Ukur</th>
-                    <th>Status TB/U (Stunting)</th>
-                    <th>Z-Score TB/U</th>
-                    <th>Status BB/U</th>
-                    <th>Z-Score BB/U</th>
+                    <th>Status Tinggi (Stunting)</th>
+                    <th title="Skor pertumbuhan: 0 = rata-rata anak sehat, aman jika di antara -2.0 s/d +3.0">Skor Z Tinggi</th>
+                    <th>Status Berat Badan</th>
+                    <th title="Skor berat badan: 0 = rata-rata anak sehat, ideal jika di antara -2.0 s/d +1.0">Skor Z Berat</th>
                     <th>Petugas</th>
                     <?php if (in_array($user['role'] ?? '', ['admin', 'petugas'], true)): ?>
                         <th style="text-align:right;">Aksi</th>

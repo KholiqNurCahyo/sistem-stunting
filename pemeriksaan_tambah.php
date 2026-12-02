@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $catatanVal = $catatan !== '' ? $catatan : null;
 
             $stmt_ins->bind_param(
-                "isddsidssdss",
+                "isddsidsdssi",
                 $anak_id,
                 $tanggal_periksa,
                 $berat_kg,

@@ -197,17 +197,24 @@ $today = date('Y-m-d');
                 </div>
 
                 <!-- 3 Angka Pengukuran Terakhir -->
+                <?php
+                    $ref_warga = get_referensi_antropometri((int)$pemeriksaan_terakhir['umur_bulan'], $anak_terpilih['jenis_kelamin']);
+                    $rentang_tb_warga = $ref_warga['tbu'] ? number_format($ref_warga['tbu']['min_normal'], 1) . ' – ' . number_format($ref_warga['tbu']['max_normal'], 1) . ' cm' : '—';
+                    $rentang_bb_warga = $ref_warga['bbu'] ? number_format($ref_warga['bbu']['min_normal'], 1) . ' – ' . number_format($ref_warga['bbu']['max_normal'], 1) . ' kg' : '—';
+                ?>
                 <div class="growth-stat-grid">
                     <div class="growth-stat-box">
                         <small>Tinggi / Panjang Badan</small>
                         <strong><?= number_format($pemeriksaan_terakhir['tinggi_cm'], 1) ?> cm</strong>
-                        <span style="font-size:11px; color:var(--muted);"><?= $pemeriksaan_terakhir['jenis_pengukuran'] === 'PB' ? 'Ukur Telentang' : 'Ukur Berdiri' ?></span>
+                        <span style="font-size:11px; color:var(--muted); display:block;"><?= $pemeriksaan_terakhir['jenis_pengukuran'] === 'PB' ? 'Ukur Telentang' : 'Ukur Berdiri' ?></span>
+                        <span style="font-size:11px; color:var(--primary-dark); font-weight:600; display:block; margin-top:4px;">Normal: <?= $rentang_tb_warga ?></span>
                     </div>
 
                     <div class="growth-stat-box">
                         <small>Berat Badan</small>
                         <strong><?= number_format($pemeriksaan_terakhir['berat_kg'], 2) ?> kg</strong>
-                        <span style="font-size:11px; color:var(--muted);">Status: <?= htmlspecialchars($pemeriksaan_terakhir['status_bbu']) ?></span>
+                        <span style="font-size:11px; color:var(--muted); display:block;">Status: <?= htmlspecialchars($pemeriksaan_terakhir['status_bbu']) ?></span>
+                        <span style="font-size:11px; color:var(--primary-dark); font-weight:600; display:block; margin-top:4px;">Normal: <?= $rentang_bb_warga ?></span>
                     </div>
 
                     <div class="growth-stat-box">

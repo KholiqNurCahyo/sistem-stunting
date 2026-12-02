@@ -232,9 +232,9 @@ include __DIR__ . "/includes/sidebar.php";
                     <th>Tgl Ukur</th>
                     <th>TB (cm)</th>
                     <th>BB (kg)</th>
-                    <th>Status TB/U (Stunting)</th>
-                    <th>Z-Score TB/U</th>
-                    <th>Status BB/U</th>
+                    <th>Status Tinggi (Stunting)</th>
+                    <th title="Skor Z: 0 = rata-rata anak sehat, aman jika >= -2.0">Skor Z Tinggi</th>
+                    <th>Status Berat Badan</th>
                 </tr>
             </thead>
             <tbody>
@@ -285,7 +285,7 @@ include __DIR__ . "/includes/sidebar.php";
                         <td>
                             <span class="badge <?= $b_tbu ?>"><?= htmlspecialchars($r['status_tbu']) ?></span>
                         </td>
-                        <td><?= $r['zscore_tbu'] ?> SD</td>
+                        <td title="Skor Z: 0 = rata-rata anak sehat, aman jika >= -2.0"><?= $r['zscore_tbu'] ?></td>
                         <td>
                             <span class="badge <?= $b_bbu ?>"><?= htmlspecialchars($r['status_bbu']) ?></span>
                         </td>

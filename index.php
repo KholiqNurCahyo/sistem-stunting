@@ -187,7 +187,7 @@ include __DIR__ . "/includes/sidebar.php";
                                 <td><?= number_format($p['tinggi_cm'], 1) ?> cm / <?= number_format($p['berat_kg'], 2) ?> kg</td>
                                 <td>
                                     <span class="badge <?= $badge ?>"><?= htmlspecialchars($p['status_tbu']) ?></span>
-                                    <small style="display:block; font-size:10px; color:var(--muted); margin-top:2px;">Z: <?= $p['zscore_tbu'] ?> SD</small>
+                                    <small style="display:block; font-size:10px; color:var(--muted); margin-top:2px;" title="Skor Z: di bawah -2.0 menandakan tinggi kurang dari standar aman">Skor Z: <?= $p['zscore_tbu'] ?> (batas aman &ge; -2)</small>
                                 </td>
                                 <td style="text-align:right;">
                                     <a href="anak_detail.php?id=<?= $p['id'] ?>" class="btn btn-secondary btn-sm">
@@ -222,8 +222,8 @@ include __DIR__ . "/includes/sidebar.php";
                 <div style="display:flex; gap:12px; align-items:center;">
                     <div style="width:26px; height:26px; border-radius:50%; background:var(--primary-light); color:var(--primary-dark); display:grid; place-items:center; font-weight:700; font-size:12px; flex-shrink:0;">2</div>
                     <div>
-                        <strong style="font-size:13px; color:var(--ink);">Deteksi Z-Score</strong>
-                        <p style="font-size:12px; color:var(--muted); margin:0;">Sistem mengelompokkan risiko secara instan.</p>
+                        <strong style="font-size:13px; color:var(--ink);">Deteksi Otomatis Status Gizi</strong>
+                        <p style="font-size:12px; color:var(--muted); margin:0;">Sistem membandingkan ukuran anak dengan standar sehat WHO.</p>
                     </div>
                 </div>
 
@@ -231,7 +231,7 @@ include __DIR__ . "/includes/sidebar.php";
                     <div style="width:26px; height:26px; border-radius:50%; background:var(--primary-light); color:var(--primary-dark); display:grid; place-items:center; font-weight:700; font-size:12px; flex-shrink:0;">3</div>
                     <div>
                         <strong style="font-size:13px; color:var(--ink);">Tindak Lanjut &amp; Rujukan</strong>
-                        <p style="font-size:12px; color:var(--muted); margin:0;">Edukasi protein hewani / rujukan ke Puskesmas jika Z &lt; -2 SD.</p>
+                        <p style="font-size:12px; color:var(--muted); margin:0;">Edukasi protein hewani / rujukan ke Puskesmas jika Skor Z &lt; -2.0 (di bawah batas aman).</p>
                     </div>
                 </div>
             </div>
