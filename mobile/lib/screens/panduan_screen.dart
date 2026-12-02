@@ -103,7 +103,7 @@ class PanduanScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   isLoggedIn
-                      ? 'Login aktif sebagai ${petugas.role.toUpperCase()} (tersimpan 2 bulan).'
+                      ? 'Login aktif sebagai ${petugas.role.toUpperCase()}.'
                       : 'Akses melihat hasil timbang, cek mandiri & panduan.',
                   style: const TextStyle(fontSize: 12.5, color: AppPalette.muted),
                 ),

@@ -144,15 +144,6 @@ class _LoginGateScreenState extends State<LoginGateScreen> {
                             color: AppPalette.ink,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Login untuk input & kelola data Posyandu. Sesi tersimpan otomatis selama 2 bulan.',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: AppPalette.muted,
-                            height: 1.4,
-                          ),
-                        ),
                         const SizedBox(height: 16),
                         TextField(
                           controller: _userCtrl,
