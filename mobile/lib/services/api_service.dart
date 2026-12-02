@@ -93,26 +93,30 @@ class ApiService {
     );
     currentPetugas = petugas;
 
-    final prefs = await SharedPreferences.getInstance();
-    final serverExpSec = (json['expires_at'] as num?)?.toInt();
-    final localExpMs = DateTime.now()
-        .add(const Duration(days: _sessionDurationDays))
-        .millisecondsSinceEpoch;
-    final expiresAtMs = serverExpSec != null
-        ? (serverExpSec * 1000 < localExpMs ? serverExpSec * 1000 : localExpMs)
-        : localExpMs;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final serverExpSec = (json['expires_at'] as num?)?.toInt();
+      final localExpMs = DateTime.now()
+          .add(const Duration(days: _sessionDurationDays))
+          .millisecondsSinceEpoch;
+      final expiresAtMs = serverExpSec != null
+          ? (serverExpSec * 1000 < localExpMs ? serverExpSec * 1000 : localExpMs)
+          : localExpMs;
 
-    await prefs.setString(
-      _sessionKey,
-      jsonEncode({
-        'id': petugas.id,
-        'nama': petugas.nama,
-        'username': petugas.username,
-        'role': petugas.role,
-        'token': petugas.token,
-        'expires_at_ms': expiresAtMs,
-      }),
-    );
+      await prefs.setString(
+        _sessionKey,
+        jsonEncode({
+          'id': petugas.id,
+          'nama': petugas.nama,
+          'username': petugas.username,
+          'role': petugas.role,
+          'token': petugas.token,
+          'expires_at_ms': expiresAtMs,
+        }),
+      );
+    } catch (_) {
+      // Abaikan jika plugin penyimpanan belum terdaftar (misal saat hot-reload pertama)
+    }
 
     return petugas;
   }
