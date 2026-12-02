@@ -2,6 +2,7 @@
 .gitignore
 .agents
 .gemini
+mobile
 database/*.sql
 database/seed_dummy.php
 database/reset_dummy.php
